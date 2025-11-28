@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Sistema de Capacitación</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; text-align: center; }
+        .btn { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; margin: 10px; }
+        .btn-logout { background: #dc3545; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Bienvenido al Sistema de Capacitación</h1>
+    
+    <div sec:authorize="!isAuthenticated()">
+        <a href="/login" class="btn">Iniciar Sesión</a>
+    </div>
+
+    <div sec:authorize="isAuthenticated()">
+        <p>Hola, <span sec:authentication="name">Usuario</span>!</p>
+        
+        <div sec:authorize="hasRole('ADMIN')">
+            <a href="/admin/cursos" class="btn">Gestionar Cursos (Admin)</a>
+        </div>
+        
+        <div sec:authorize="hasRole('EMPLEADO')">
+            <a href="/empleado/cursos" class="btn">Ver Cursos (Empleado)</a>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-logout">Cerrar Sesión</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

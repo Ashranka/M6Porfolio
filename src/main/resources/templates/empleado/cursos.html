@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Cursos Disponibles</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .curso-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
+        .curso-title { font-size: 1.2em; font-weight: bold; }
+        .btn-inscribir { padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        .btn-inscribir:hover { background: #218838; }
+        .success-message { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <h1>Cursos Disponibles</h1>
+    <a href="/">Volver al Inicio</a>
+
+    <div th:if="${param.success}" class="success-message">
+        ¡Te has inscrito exitosamente al curso!
+    </div>
+
+    <div th:each="curso : ${cursos}" class="curso-card">
+        <div class="curso-title" th:text="${curso.nombre}">Curso Java</div>
+        <p th:text="${curso.descripcion}">Descripción...</p>
+        <p>
+            <strong>Fechas:</strong> 
+            <span th:text="${curso.fechaInicio}"></span> al 
+            <span th:text="${curso.fechaFin}"></span>
+        </p>
+        <form th:action="@{/empleado/inscribir}" method="post" style="display: inline;">
+            <input type="hidden" name="cursoId" th:value="${curso.id}" />
+            <button type="submit" class="btn-inscribir">Inscribirse</button>
+        </form>
+    </div>
+</body>
+</html>

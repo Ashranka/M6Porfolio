@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Gestión de Cursos</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #333; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #007bff; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        
+        .form-section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input, textarea { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
+        textarea { min-height: 80px; resize: vertical; }
+        button { padding: 12px 24px; background: #28a745; color: white; border: none; cursor: pointer; border-radius: 4px; font-size: 16px; }
+        button:hover { background: #218838; }
+        
+        .cursos-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .curso-card { border: 1px solid #e0e0e0; padding: 20px; margin-bottom: 20px; border-radius: 8px; background: #fafafa; }
+        .curso-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; }
+        .curso-title { font-size: 1.3em; font-weight: bold; color: #333; }
+        .curso-id { background: #007bff; color: white; padding: 4px 12px; border-radius: 4px; font-size: 0.9em; }
+        .curso-info { margin-bottom: 10px; color: #666; }
+        .curso-dates { color: #888; font-size: 0.95em; }
+        
+        .inscripciones-section { margin-top: 15px; padding-top: 15px; border-top: 2px solid #e0e0e0; }
+        .inscripciones-title { font-weight: bold; color: #555; margin-bottom: 10px; cursor: pointer; user-select: none; }
+        .inscripciones-title:hover { color: #007bff; }
+        .inscripciones-toggle { font-size: 0.9em; color: #007bff; }
+        .inscripciones-list { margin-top: 10px; }
+        .inscripcion-item { background: white; padding: 10px 15px; margin-bottom: 8px; border-radius: 4px; border-left: 4px solid #28a745; display: flex; justify-content: space-between; align-items: center; }
+        .empleado-info { flex: 1; }
+        .empleado-nombre { font-weight: bold; color: #333; }
+        .empleado-email { color: #666; font-size: 0.9em; }
+        .fecha-inscripcion { color: #888; font-size: 0.85em; }
+        .no-inscripciones { color: #999; font-style: italic; padding: 10px; }
+        .badge { background: #17a2b8; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; margin-left: 10px; }
+    </style>
+    <script>
+        function toggleInscripciones(cursoId) {
+            const element = document.getElementById('inscripciones-' + cursoId);
+            const toggle = document.getElementById('toggle-' + cursoId);
+            if (element.style.display === 'none') {
+                element.style.display = 'block';
+                toggle.textContent = '▼';
+            } else {
+                element.style.display = 'none';
+                toggle.textContent = '▶';
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestión de Cursos</h1>
+        <a href="/" class="back-link">← Volver al Inicio</a>
+
+        <div class="form-section">
+            <h2>Crear Nuevo Curso</h2>
+            <form action="/admin/cursos" method="post">
+                <div class="form-group">
+                    <label>Nombre:</label>
+                    <input type="text" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción:</label>
+                    <textarea name="descripcion"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Fecha Inicio:</label>
+                    <input type="date" name="fechaInicio">
+                </div>
+                <div class="form-group">
+                    <label>Fecha Fin:</label>
+                    <input type="date" name="fechaFin">
+                </div>
+                <button type="submit">Guardar Curso</button>
+            </form>
+        </div>
+
+        <div class="cursos-section">
+            <h2>Listado de Cursos</h2>
+            
+            <div th:each="curso : ${cursos}" class="curso-card">
+                <div class="curso-header">
+                    <div>
+                        <div class="curso-title" th:text="${curso.nombre}">Java Basics</div>
+                    </div>
+                    <span class="curso-id">ID: <span th:text="${curso.id}">1</span></span>
+                </div>
+                
+                <div class="curso-info" th:text="${curso.descripcion}">Intro to Java</div>
+                
+                <div class="curso-dates">
+                    📅 <strong>Inicio:</strong> <span th:text="${curso.fechaInicio}">2023-01-01</span> | 
+                    <strong>Fin:</strong> <span th:text="${curso.fechaFin}">2023-02-01</span>
+                </div>
+                
+                <div class="inscripciones-section">
+                    <div class="inscripciones-title" th:onclick="'toggleInscripciones(' + ${curso.id} + ')'">
+                        <span th:id="'toggle-' + ${curso.id}">▼</span>
+                        Empleados Inscritos 
+                        <span class="badge" th:text="${curso.inscripciones != null ? curso.inscripciones.size() : 0}">0</span>
+                    </div>
+                    
+                    <div class="inscripciones-list" th:id="'inscripciones-' + ${curso.id}">
+                        <div th:if="${curso.inscripciones == null or curso.inscripciones.isEmpty()}" class="no-inscripciones">
+                            No hay empleados inscritos en este curso
+                        </div>
+                        
+                        <div th:if="${curso.inscripciones != null and !curso.inscripciones.isEmpty()}">
+                            <div th:each="inscripcion : ${curso.inscripciones}" class="inscripcion-item">
+                                <div class="empleado-info">
+                                    <div class="empleado-nombre" th:text="${inscripcion.empleado.nombre}">Juan Pérez</div>
+                                    <div class="empleado-email" th:text="${inscripcion.empleado.email}">juan@example.com</div>
+                                </div>
+                                <div class="fecha-inscripcion">
+                                    Inscrito: <span th:text="${inscripcion.fechaInscripcion}">2023-01-15</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
